@@ -1,0 +1,1380 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jurnal Guru Wali</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .loading {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+        }
+        .print-only { display: none; }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="min-h-full bg-gradient-to-br from-blue-50 to-indigo-100">
+  <div class="container mx-auto px-4 py-6"><!-- Header -->
+   <header class="bg-white rounded-lg shadow-md p-6 mb-6">
+    <h1 id="app-title" class="text-3xl font-bold text-indigo-800 text-center">Jurnal Guru Wali</h1>
+    <p class="text-gray-600 text-center mt-2">Sistem Manajemen Data Siswa dan Monitoring Perkembangan</p>
+   </header><!-- Navigation Tabs -->
+   <nav class="bg-white rounded-lg shadow-md mb-6 no-print">
+    <div class="flex flex-wrap border-b"><button onclick="showTab('settings')" class="tab-btn px-6 py-3 text-sm font-medium text-indigo-600 border-b-2 border-indigo-600">Pengaturan</button> <button onclick="showTab('students')" class="tab-btn px-6 py-3 text-sm font-medium text-gray-500 hover:text-indigo-600">Data Siswa</button> <button onclick="showTab('academic')" class="tab-btn px-6 py-3 text-sm font-medium text-gray-500 hover:text-indigo-600">Monitoring Akademik</button> <button onclick="showTab('nonacademic')" class="tab-btn px-6 py-3 text-sm font-medium text-gray-500 hover:text-indigo-600">Monitoring Non-Akademik</button> <button onclick="showTab('programs')" class="tab-btn px-6 py-3 text-sm font-medium text-gray-500 hover:text-indigo-600">Program &amp; Tindak Lanjut</button> <button onclick="showTab('reports')" class="tab-btn px-6 py-3 text-sm font-medium text-gray-500 hover:text-indigo-600">Laporan</button>
+    </div>
+   </nav><!-- Settings Module -->
+   <div id="settings" class="tab-content active">
+    <div class="bg-white rounded-lg shadow-md p-6">
+     <h2 class="text-2xl font-bold text-gray-800 mb-6">Pengaturan Sistem</h2>
+     <form id="settings-form" class="space-y-6">
+      <div class="grid md:grid-cols-2 gap-6">
+       <div><label for="school-name" class="block text-sm font-medium text-gray-700 mb-2">Nama Sekolah</label> <input type="text" id="school-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Masukkan nama sekolah">
+       </div>
+       <div><label for="teacher-name" class="block text-sm font-medium text-gray-700 mb-2">Nama Guru Wali</label> <input type="text" id="teacher-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Masukkan nama guru wali">
+       </div>
+       <div><label for="academic-year" class="block text-sm font-medium text-gray-700 mb-2">Tahun Ajaran</label> <input type="text" id="academic-year" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="2024/2025">
+       </div>
+       <div><label for="class-name" class="block text-sm font-medium text-gray-700 mb-2">Kelas</label> <input type="text" id="class-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="XII IPA 1">
+       </div>
+      </div><button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded-md hover:bg-indigo-700 transition-colors">Simpan Pengaturan</button>
+     </form><!-- Data Management -->
+     <div class="mt-8 p-4 bg-gray-50 rounded-lg">
+      <h3 class="text-lg font-semibold mb-4">Manajemen Data</h3>
+      <div class="flex gap-4"><button onclick="exportData()" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors">Export Data</button> <button onclick="showImportModal()" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">Import Data</button> <button onclick="clearAllData()" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors">Hapus Semua Data</button>
+      </div><input type="file" id="import-file" accept=".json" style="display: none;" onchange="importData(event)">
+     </div>
+    </div>
+   </div><!-- Students Module -->
+   <div id="students" class="tab-content">
+    <div class="bg-white rounded-lg shadow-md p-6">
+     <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-gray-800">Data Siswa</h2><button onclick="showStudentForm()" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors">+ Tambah Siswa</button>
+     </div><!-- Search and Filter -->
+     <div class="mb-6 flex flex-wrap gap-4"><input type="text" id="student-search" placeholder="Cari nama siswa..." class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" onkeyup="filterStudents()"> <select id="gender-filter" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" onchange="filterStudents()"> <option value="">Semua Jenis Kelamin</option> <option value="Laki-laki">Laki-laki</option> <option value="Perempuan">Perempuan</option> </select>
+     </div><!-- Student Form -->
+     <div id="student-form" class="hidden mb-6 p-4 bg-gray-50 rounded-lg">
+      <h3 class="text-lg font-semibold mb-4">Form Data Siswa</h3>
+      <form id="student-data-form" class="space-y-4">
+       <div class="grid md:grid-cols-2 gap-4">
+        <div><label for="student-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap Siswa</label> <input type="text" id="student-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+        </div>
+        <div><label for="student-gender" class="block text-sm font-medium text-gray-700 mb-1">Jenis Kelamin</label> <select id="student-gender" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required> <option value="">Pilih Jenis Kelamin</option> <option value="Laki-laki">Laki-laki</option> <option value="Perempuan">Perempuan</option> </select>
+        </div>
+        <div><label for="parent-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Orang Tua/Wali</label> <input type="text" id="parent-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+        </div>
+        <div><label for="parent-contact" class="block text-sm font-medium text-gray-700 mb-1">Kontak Orang Tua/Wali</label> <input type="text" id="parent-contact" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+        </div>
+       </div>
+       <div><label for="special-notes" class="block text-sm font-medium text-gray-700 mb-1">Catatan Khusus</label> <textarea id="special-notes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Contoh: Status kesehatan, PDBK, dll."></textarea>
+       </div>
+       <div class="flex gap-2"><button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">Simpan</button> <button type="button" onclick="hideStudentForm()" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors">Batal</button>
+       </div>
+      </form>
+     </div><!-- Students List -->
+     <div class="overflow-x-auto">
+      <table class="w-full border-collapse border border-gray-300">
+       <thead>
+        <tr class="bg-gray-100">
+         <th class="border border-gray-300 px-4 py-2 text-left">No</th>
+         <th class="border border-gray-300 px-4 py-2 text-left">Nama Siswa</th>
+         <th class="border border-gray-300 px-4 py-2 text-left">Jenis Kelamin</th>
+         <th class="border border-gray-300 px-4 py-2 text-left">Orang Tua/Wali</th>
+         <th class="border border-gray-300 px-4 py-2 text-left">Kontak</th>
+         <th class="border border-gray-300 px-4 py-2 text-left no-print">Aksi</th>
+        </tr>
+       </thead>
+       <tbody id="students-table">
+        <tr>
+         <td colspan="6" class="border border-gray-300 px-4 py-8 text-center text-gray-500">Belum ada data siswa. Klik "Tambah Siswa" untuk menambahkan data.</td>
+        </tr>
+       </tbody>
+      </table>
+     </div><!-- Student Count -->
+     <div class="mt-4 p-4 bg-blue-50 rounded-lg">
+      <p class="text-lg font-semibold text-blue-800">Total Siswa: <span id="student-count">0</span></p>
+     </div>
+    </div>
+   </div><!-- Academic Monitoring -->
+   <div id="academic" class="tab-content">
+    <div class="bg-white rounded-lg shadow-md p-6">
+     <h2 class="text-2xl font-bold text-gray-800 mb-6">Monitoring Akademik</h2><!-- Class Average -->
+     <div class="mb-8">
+      <h3 class="text-lg font-semibold mb-4">Rata-rata Kelas</h3>
+      <form id="class-average-form" class="flex gap-4 items-end">
+       <div><label for="class-average" class="block text-sm font-medium text-gray-700 mb-1">Rata-rata Nilai Kelas</label> <input type="number" id="class-average" step="0.01" min="0" max="100" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="85.5">
+       </div><button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">Simpan</button>
+      </form>
+      <div id="current-average" class="mt-2 text-sm text-gray-600"></div>
+     </div><!-- High Achievers -->
+     <div class="mb-8">
+      <div class="flex justify-between items-center mb-4">
+       <h3 class="text-lg font-semibold">Siswa Berprestasi</h3><button onclick="showAchievementForm()" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors">+ Tambah Prestasi</button>
+      </div>
+      <div id="achievement-form" class="hidden mb-4 p-4 bg-gray-50 rounded-lg">
+       <form id="achievement-data-form" class="space-y-4">
+        <div class="grid md:grid-cols-2 gap-4">
+         <div><label for="achievement-student" class="block text-sm font-medium text-gray-700 mb-1">Nama Siswa</label> <input type="text" id="achievement-student" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+         </div>
+         <div><label for="achievement-detail" class="block text-sm font-medium text-gray-700 mb-1">Prestasi &amp; Penghargaan</label> <input type="text" id="achievement-detail" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+         </div>
+        </div>
+        <div class="flex gap-2"><button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">Simpan</button> <button type="button" onclick="hideAchievementForm()" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors">Batal</button>
+        </div>
+       </form>
+      </div>
+      <div id="achievements-list" class="space-y-2">
+       <p class="text-gray-500 text-center py-4">Belum ada data prestasi siswa.</p>
+      </div>
+     </div><!-- Academic Problems -->
+     <div class="mb-8">
+      <div class="flex justify-between items-center mb-4">
+       <h3 class="text-lg font-semibold">Siswa Bermasalah Akademik</h3><button onclick="showProblemForm()" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors">+ Tambah Masalah</button>
+      </div>
+      <div id="problem-form" class="hidden mb-4 p-4 bg-gray-50 rounded-lg">
+       <form id="problem-data-form" class="space-y-4">
+        <div class="grid md:grid-cols-3 gap-4">
+         <div><label for="problem-student" class="block text-sm font-medium text-gray-700 mb-1">Nama Siswa</label> <input type="text" id="problem-student" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+         </div>
+         <div><label for="problem-subject" class="block text-sm font-medium text-gray-700 mb-1">Mata Pelajaran</label> <input type="text" id="problem-subject" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+         </div>
+         <div><label for="follow-up-plan" class="block text-sm font-medium text-gray-700 mb-1">Rencana Tindak Lanjut</label> <input type="text" id="follow-up-plan" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+         </div>
+        </div>
+        <div class="flex gap-2"><button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">Simpan</button> <button type="button" onclick="hideProblemForm()" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors">Batal</button>
+        </div>
+       </form>
+      </div>
+      <div id="problems-list" class="space-y-2">
+       <p class="text-gray-500 text-center py-4">Belum ada data masalah akademik.</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Non-Academic Monitoring -->
+   <div id="nonacademic" class="tab-content">
+    <div class="bg-white rounded-lg shadow-md p-6">
+     <h2 class="text-2xl font-bold text-gray-800 mb-6">Monitoring Non-Akademik</h2><!-- Discipline -->
+     <div class="mb-8">
+      <div class="flex justify-between items-center mb-4">
+       <h3 class="text-lg font-semibold">Kedisiplinan</h3><button onclick="showDisciplineForm()" class="bg-yellow-600 text-white px-4 py-2 rounded-md hover:bg-yellow-700 transition-colors">+ Tambah Catatan</button>
+      </div>
+      <div id="discipline-form" class="hidden mb-4 p-4 bg-gray-50 rounded-lg">
+       <form id="discipline-data-form" class="space-y-4">
+        <div class="grid md:grid-cols-3 gap-4">
+         <div><label for="discipline-student" class="block text-sm font-medium text-gray-700 mb-1">Nama Siswa</label> <input type="text" id="discipline-student" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+         </div>
+         <div><label for="discipline-issue" class="block text-sm font-medium text-gray-700 mb-1">Masalah</label> <input type="text" id="discipline-issue" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+         </div>
+         <div><label for="discipline-solution" class="block text-sm font-medium text-gray-700 mb-1">Solusi</label> <input type="text" id="discipline-solution" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+         </div>
+        </div>
+        <div class="flex gap-2"><button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">Simpan</button> <button type="button" onclick="hideDisciplineForm()" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors">Batal</button>
+        </div>
+       </form>
+      </div>
+      <div id="discipline-list" class="space-y-2">
+       <p class="text-gray-500 text-center py-4">Belum ada catatan kedisiplinan.</p>
+      </div>
+     </div><!-- Social-Emotional -->
+     <div class="mb-8">
+      <div class="flex justify-between items-center mb-4">
+       <h3 class="text-lg font-semibold">Sosial-Emosional</h3><button onclick="showSocialForm()" class="bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700 transition-colors">+ Tambah Catatan</button>
+      </div>
+      <div id="social-form" class="hidden mb-4 p-4 bg-gray-50 rounded-lg">
+       <form id="social-data-form" class="space-y-4">
+        <div class="grid md:grid-cols-2 gap-4">
+         <div><label for="social-student" class="block text-sm font-medium text-gray-700 mb-1">Nama Siswa</label> <input type="text" id="social-student" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+         </div>
+         <div><label for="social-notes" class="block text-sm font-medium text-gray-700 mb-1">Catatan Sosial-Emosional</label> <textarea id="social-notes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required></textarea>
+         </div>
+        </div>
+        <div class="flex gap-2"><button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">Simpan</button> <button type="button" onclick="hideSocialForm()" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors">Batal</button>
+        </div>
+       </form>
+      </div>
+      <div id="social-list" class="space-y-2">
+       <p class="text-gray-500 text-center py-4">Belum ada catatan sosial-emosional.</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Programs & Follow-up -->
+   <div id="programs" class="tab-content">
+    <div class="bg-white rounded-lg shadow-md p-6">
+     <h2 class="text-2xl font-bold text-gray-800 mb-6">Program &amp; Tindak Lanjut</h2><!-- Case Logging -->
+     <div class="mb-8">
+      <div class="flex justify-between items-center mb-4">
+       <h3 class="text-lg font-semibold">Pencatatan Kasus</h3><button onclick="showCaseForm()" class="bg-orange-600 text-white px-4 py-2 rounded-md hover:bg-orange-700 transition-colors">+ Tambah Kasus</button>
+      </div>
+      <div id="case-form" class="hidden mb-4 p-4 bg-gray-50 rounded-lg">
+       <form id="case-data-form" class="space-y-4">
+        <div class="grid md:grid-cols-2 gap-4">
+         <div><label for="case-problem" class="block text-sm font-medium text-gray-700 mb-1">Masalah</label> <textarea id="case-problem" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required></textarea>
+         </div>
+         <div><label for="case-cause" class="block text-sm font-medium text-gray-700 mb-1">Penyebab</label> <textarea id="case-cause" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required></textarea>
+         </div>
+         <div><label for="case-action" class="block text-sm font-medium text-gray-700 mb-1">Tindakan yang Dilakukan</label> <textarea id="case-action" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required></textarea>
+         </div>
+         <div><label for="case-result" class="block text-sm font-medium text-gray-700 mb-1">Hasil</label> <textarea id="case-result" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required></textarea>
+         </div>
+        </div>
+        <div class="flex gap-2"><button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">Simpan</button> <button type="button" onclick="hideCaseForm()" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors">Batal</button>
+        </div>
+       </form>
+      </div>
+      <div id="cases-list" class="space-y-4">
+       <p class="text-gray-500 text-center py-4">Belum ada pencatatan kasus.</p>
+      </div>
+     </div><!-- Meeting Log -->
+     <div class="mb-8">
+      <div class="flex justify-between items-center mb-4">
+       <h3 class="text-lg font-semibold">Log Pertemuan Orang Tua/Wali</h3><button onclick="showMeetingForm()" class="bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-700 transition-colors">+ Tambah Pertemuan</button>
+      </div>
+      <div id="meeting-form" class="hidden mb-4 p-4 bg-gray-50 rounded-lg">
+       <form id="meeting-data-form" class="space-y-4">
+        <div class="grid md:grid-cols-3 gap-4">
+         <div><label for="meeting-date" class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label> <input type="date" id="meeting-date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+         </div>
+         <div><label for="meeting-participants" class="block text-sm font-medium text-gray-700 mb-1">Peserta</label> <input type="text" id="meeting-participants" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Orang tua, siswa, dll." required>
+         </div>
+         <div><label for="meeting-discussion" class="block text-sm font-medium text-gray-700 mb-1">Poin Pembahasan</label> <textarea id="meeting-discussion" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" required></textarea>
+         </div>
+        </div>
+        <div class="flex gap-2"><button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">Simpan</button> <button type="button" onclick="hideMeetingForm()" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors">Batal</button>
+        </div>
+       </form>
+      </div>
+      <div id="meetings-list" class="space-y-2">
+       <p class="text-gray-500 text-center py-4">Belum ada log pertemuan.</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Reports -->
+   <div id="reports" class="tab-content">
+    <div class="bg-white rounded-lg shadow-md p-6">
+     <div class="flex justify-between items-center mb-6 no-print">
+      <h2 class="text-2xl font-bold text-gray-800">Laporan Jurnal Guru Wali</h2>
+      <div class="flex gap-2"><button onclick="generateReport()" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">Generate Laporan</button> <button onclick="window.print()" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors">Cetak/Unduh</button>
+      </div>
+     </div>
+     <div id="report-content" class="space-y-8">
+      <div class="text-center text-gray-500 py-8">
+       <p>Klik "Generate Laporan" untuk membuat laporan lengkap.</p>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div><!-- Import Modal -->
+  <div id="import-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+   <div class="bg-white p-6 rounded-lg shadow-lg max-w-md w-full mx-4">
+    <h3 class="text-lg font-semibold mb-4">Import Data</h3>
+    <p class="text-sm text-gray-600 mb-4">Pilih file JSON yang telah di-export sebelumnya untuk mengimport data.</p>
+    <div class="flex gap-2 justify-end"><button onclick="hideImportModal()" class="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600">Batal</button> <button onclick="document.getElementById('import-file').click(); hideImportModal()" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Pilih File</button>
+    </div>
+   </div>
+  </div>
+  <script>
+        // Global variables
+        let allData = [];
+        let currentEditId = null;
+        let isLoading = false;
+
+        // Default config
+        const defaultConfig = {
+            app_title: "Jurnal Guru Wali",
+            default_school: "SMA Negeri 1 Jakarta"
+        };
+
+        // LocalStorage keys
+        const STORAGE_KEYS = {
+            SETTINGS: 'jurnal_settings',
+            STUDENTS: 'jurnal_students',
+            CLASS_AVERAGE: 'jurnal_class_average',
+            ACHIEVEMENTS: 'jurnal_achievements',
+            PROBLEMS: 'jurnal_problems',
+            DISCIPLINE: 'jurnal_discipline',
+            SOCIAL: 'jurnal_social',
+            CASES: 'jurnal_cases',
+            MEETINGS: 'jurnal_meetings'
+        };
+
+        // LocalStorage helper functions
+        function saveToStorage(key, data) {
+            try {
+                localStorage.setItem(key, JSON.stringify(data));
+                return true;
+            } catch (error) {
+                console.error('Error saving to localStorage:', error);
+                showMessage('Gagal menyimpan data ke penyimpanan lokal.', 'error');
+                return false;
+            }
+        }
+
+        function loadFromStorage(key) {
+            try {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : null;
+            } catch (error) {
+                console.error('Error loading from localStorage:', error);
+                return null;
+            }
+        }
+
+        function generateId() {
+            return 'id_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        // Initialize app
+        function initializeApp() {
+            loadAllData();
+            updateUI();
+            showMessage('Aplikasi berhasil dimuat!', 'success');
+        }
+
+        // Load all data from localStorage
+        function loadAllData() {
+            allData = [];
+            
+            // Load settings
+            const settings = loadFromStorage(STORAGE_KEYS.SETTINGS);
+            if (settings) allData.push(settings);
+            
+            // Load students
+            const students = loadFromStorage(STORAGE_KEYS.STUDENTS) || [];
+            allData.push(...students);
+            
+            // Load class average
+            const classAverage = loadFromStorage(STORAGE_KEYS.CLASS_AVERAGE);
+            if (classAverage) allData.push(classAverage);
+            
+            // Load achievements
+            const achievements = loadFromStorage(STORAGE_KEYS.ACHIEVEMENTS) || [];
+            allData.push(...achievements);
+            
+            // Load problems
+            const problems = loadFromStorage(STORAGE_KEYS.PROBLEMS) || [];
+            allData.push(...problems);
+            
+            // Load discipline
+            const discipline = loadFromStorage(STORAGE_KEYS.DISCIPLINE) || [];
+            allData.push(...discipline);
+            
+            // Load social
+            const social = loadFromStorage(STORAGE_KEYS.SOCIAL) || [];
+            allData.push(...social);
+            
+            // Load cases
+            const cases = loadFromStorage(STORAGE_KEYS.CASES) || [];
+            allData.push(...cases);
+            
+            // Load meetings
+            const meetings = loadFromStorage(STORAGE_KEYS.MEETINGS) || [];
+            allData.push(...meetings);
+        }
+
+        // Element SDK initialization
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig: defaultConfig,
+                onConfigChange: async (config) => {
+                    const appTitle = config.app_title || defaultConfig.app_title;
+                    const defaultSchool = config.default_school || defaultConfig.default_school;
+                    
+                    document.getElementById('app-title').textContent = appTitle;
+                    
+                    const schoolNameInput = document.getElementById('school-name');
+                    if (schoolNameInput && !schoolNameInput.value) {
+                        schoolNameInput.placeholder = defaultSchool;
+                    }
+                },
+                mapToCapabilities: (config) => ({
+                    recolorables: [],
+                    borderables: [],
+                    fontEditable: undefined,
+                    fontSizeable: undefined
+                }),
+                mapToEditPanelValues: (config) => new Map([
+                    ["app_title", config.app_title || defaultConfig.app_title],
+                    ["default_school", config.default_school || defaultConfig.default_school]
+                ])
+            });
+        }
+
+        // Tab navigation
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-indigo-600', 'border-indigo-600');
+                btn.classList.add('text-gray-500');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Activate button
+            event.target.classList.remove('text-gray-500');
+            event.target.classList.add('text-indigo-600', 'border-indigo-600');
+        }
+
+        // Settings form handler
+        document.getElementById('settings-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (isLoading) return;
+            isLoading = true;
+            
+            const settingsData = {
+                id: 'settings',
+                type: 'settings',
+                school_name: document.getElementById('school-name').value,
+                teacher_name: document.getElementById('teacher-name').value,
+                academic_year: document.getElementById('academic-year').value,
+                class_name: document.getElementById('class-name').value,
+                created_at: new Date().toISOString()
+            };
+
+            // Update or add settings in allData
+            const existingIndex = allData.findIndex(item => item.type === 'settings');
+            if (existingIndex >= 0) {
+                allData[existingIndex] = settingsData;
+            } else {
+                allData.push(settingsData);
+            }
+
+            // Save to localStorage
+            if (saveToStorage(STORAGE_KEYS.SETTINGS, settingsData)) {
+                showMessage('Pengaturan berhasil disimpan!', 'success');
+            }
+            
+            isLoading = false;
+        });
+
+        // Student form handlers
+        function showStudentForm() {
+            document.getElementById('student-form').classList.remove('hidden');
+            currentEditId = null;
+        }
+
+        function hideStudentForm() {
+            document.getElementById('student-form').classList.add('hidden');
+            document.getElementById('student-data-form').reset();
+            currentEditId = null;
+        }
+
+        function editStudent(id) {
+            const student = allData.find(item => item.id === id);
+            if (student) {
+                document.getElementById('student-name').value = student.student_name || '';
+                document.getElementById('student-gender').value = student.gender || '';
+                document.getElementById('parent-name').value = student.parent_name || '';
+                document.getElementById('parent-contact').value = student.parent_contact || '';
+                document.getElementById('special-notes').value = student.special_notes || '';
+                
+                currentEditId = id;
+                showStudentForm();
+            }
+        }
+
+        function deleteStudent(id) {
+            // Create confirmation UI
+            const confirmDiv = document.createElement('div');
+            confirmDiv.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            
+            const student = allData.find(item => item.id === id);
+            confirmDiv.innerHTML = `
+                <div class="bg-white p-6 rounded-lg shadow-lg max-w-md">
+                    <h3 class="text-lg font-semibold mb-4">Konfirmasi Hapus</h3>
+                    <p class="mb-4">Apakah Anda yakin ingin menghapus data siswa "${student.student_name}"?</p>
+                    <div class="flex gap-2 justify-end">
+                        <button onclick="this.closest('.fixed').remove()" class="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600">Batal</button>
+                        <button onclick="confirmDeleteStudent('${id}'); this.closest('.fixed').remove()" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">Hapus</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmDiv);
+        }
+
+        function confirmDeleteStudent(id) {
+            if (isLoading) return;
+            isLoading = true;
+
+            // Remove from allData
+            allData = allData.filter(item => item.id !== id);
+            
+            // Update localStorage
+            const students = allData.filter(item => item.type === 'student');
+            if (saveToStorage(STORAGE_KEYS.STUDENTS, students)) {
+                showMessage('Data siswa berhasil dihapus!', 'success');
+                updateUI();
+            }
+            
+            isLoading = false;
+        }
+
+        document.getElementById('student-data-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (isLoading) return;
+            isLoading = true;
+
+            const studentData = {
+                id: currentEditId || generateId(),
+                type: 'student',
+                student_name: document.getElementById('student-name').value,
+                gender: document.getElementById('student-gender').value,
+                parent_name: document.getElementById('parent-name').value,
+                parent_contact: document.getElementById('parent-contact').value,
+                special_notes: document.getElementById('special-notes').value,
+                created_at: new Date().toISOString()
+            };
+
+            if (currentEditId) {
+                // Update existing student
+                const existingIndex = allData.findIndex(item => item.id === currentEditId);
+                if (existingIndex >= 0) {
+                    allData[existingIndex] = studentData;
+                }
+            } else {
+                // Add new student
+                allData.push(studentData);
+            }
+
+            // Save to localStorage
+            const students = allData.filter(item => item.type === 'student');
+            if (saveToStorage(STORAGE_KEYS.STUDENTS, students)) {
+                showMessage(currentEditId ? 'Data siswa berhasil diperbarui!' : 'Data siswa berhasil ditambahkan!', 'success');
+                hideStudentForm();
+                updateUI();
+            }
+            
+            isLoading = false;
+        });
+
+        // Filter students
+        function filterStudents() {
+            const searchTerm = document.getElementById('student-search').value.toLowerCase();
+            const genderFilter = document.getElementById('gender-filter').value;
+            
+            const students = allData.filter(item => item.type === 'student');
+            const filteredStudents = students.filter(student => {
+                const matchesSearch = student.student_name.toLowerCase().includes(searchTerm);
+                const matchesGender = !genderFilter || student.gender === genderFilter;
+                return matchesSearch && matchesGender;
+            });
+            
+            renderStudentsTable(filteredStudents);
+        }
+
+        // Academic monitoring form handlers
+        function showAchievementForm() {
+            document.getElementById('achievement-form').classList.remove('hidden');
+        }
+
+        function hideAchievementForm() {
+            document.getElementById('achievement-form').classList.add('hidden');
+            document.getElementById('achievement-data-form').reset();
+        }
+
+        function showProblemForm() {
+            document.getElementById('problem-form').classList.remove('hidden');
+        }
+
+        function hideProblemForm() {
+            document.getElementById('problem-form').classList.add('hidden');
+            document.getElementById('problem-data-form').reset();
+        }
+
+        // Class average form
+        document.getElementById('class-average-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (isLoading) return;
+            isLoading = true;
+
+            const averageData = {
+                id: 'class_average',
+                type: 'class_average',
+                class_average: parseFloat(document.getElementById('class-average').value),
+                created_at: new Date().toISOString()
+            };
+
+            // Update or add in allData
+            const existingIndex = allData.findIndex(item => item.type === 'class_average');
+            if (existingIndex >= 0) {
+                allData[existingIndex] = averageData;
+            } else {
+                allData.push(averageData);
+            }
+
+            // Save to localStorage
+            if (saveToStorage(STORAGE_KEYS.CLASS_AVERAGE, averageData)) {
+                showMessage('Rata-rata kelas berhasil disimpan!', 'success');
+                document.getElementById('class-average').value = '';
+                updateUI();
+            }
+            
+            isLoading = false;
+        });
+
+        // Achievement form
+        document.getElementById('achievement-data-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (isLoading) return;
+            isLoading = true;
+
+            const achievementData = {
+                id: generateId(),
+                type: 'achievement',
+                achievement_student: document.getElementById('achievement-student').value,
+                achievement_detail: document.getElementById('achievement-detail').value,
+                created_at: new Date().toISOString()
+            };
+
+            allData.push(achievementData);
+            
+            // Save to localStorage
+            const achievements = allData.filter(item => item.type === 'achievement');
+            if (saveToStorage(STORAGE_KEYS.ACHIEVEMENTS, achievements)) {
+                showMessage('Data prestasi berhasil ditambahkan!', 'success');
+                hideAchievementForm();
+                updateUI();
+            }
+            
+            isLoading = false;
+        });
+
+        // Problem form
+        document.getElementById('problem-data-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (isLoading) return;
+            isLoading = true;
+
+            const problemData = {
+                id: generateId(),
+                type: 'academic_problem',
+                problem_student: document.getElementById('problem-student').value,
+                problem_subject: document.getElementById('problem-subject').value,
+                follow_up_plan: document.getElementById('follow-up-plan').value,
+                created_at: new Date().toISOString()
+            };
+
+            allData.push(problemData);
+            
+            // Save to localStorage
+            const problems = allData.filter(item => item.type === 'academic_problem');
+            if (saveToStorage(STORAGE_KEYS.PROBLEMS, problems)) {
+                showMessage('Data masalah akademik berhasil ditambahkan!', 'success');
+                hideProblemForm();
+                updateUI();
+            }
+            
+            isLoading = false;
+        });
+
+        // Non-academic monitoring form handlers
+        function showDisciplineForm() {
+            document.getElementById('discipline-form').classList.remove('hidden');
+        }
+
+        function hideDisciplineForm() {
+            document.getElementById('discipline-form').classList.add('hidden');
+            document.getElementById('discipline-data-form').reset();
+        }
+
+        function showSocialForm() {
+            document.getElementById('social-form').classList.remove('hidden');
+        }
+
+        function hideSocialForm() {
+            document.getElementById('social-form').classList.add('hidden');
+            document.getElementById('social-data-form').reset();
+        }
+
+        // Discipline form
+        document.getElementById('discipline-data-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (isLoading) return;
+            isLoading = true;
+
+            const disciplineData = {
+                id: generateId(),
+                type: 'discipline',
+                discipline_student: document.getElementById('discipline-student').value,
+                discipline_issue: document.getElementById('discipline-issue').value,
+                discipline_solution: document.getElementById('discipline-solution').value,
+                created_at: new Date().toISOString()
+            };
+
+            allData.push(disciplineData);
+            
+            // Save to localStorage
+            const discipline = allData.filter(item => item.type === 'discipline');
+            if (saveToStorage(STORAGE_KEYS.DISCIPLINE, discipline)) {
+                showMessage('Catatan kedisiplinan berhasil ditambahkan!', 'success');
+                hideDisciplineForm();
+                updateUI();
+            }
+            
+            isLoading = false;
+        });
+
+        // Social form
+        document.getElementById('social-data-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (isLoading) return;
+            isLoading = true;
+
+            const socialData = {
+                id: generateId(),
+                type: 'social',
+                social_student: document.getElementById('social-student').value,
+                social_notes: document.getElementById('social-notes').value,
+                created_at: new Date().toISOString()
+            };
+
+            allData.push(socialData);
+            
+            // Save to localStorage
+            const social = allData.filter(item => item.type === 'social');
+            if (saveToStorage(STORAGE_KEYS.SOCIAL, social)) {
+                showMessage('Catatan sosial-emosional berhasil ditambahkan!', 'success');
+                hideSocialForm();
+                updateUI();
+            }
+            
+            isLoading = false;
+        });
+
+        // Programs form handlers
+        function showCaseForm() {
+            document.getElementById('case-form').classList.remove('hidden');
+        }
+
+        function hideCaseForm() {
+            document.getElementById('case-form').classList.add('hidden');
+            document.getElementById('case-data-form').reset();
+        }
+
+        function showMeetingForm() {
+            document.getElementById('meeting-form').classList.remove('hidden');
+        }
+
+        function hideMeetingForm() {
+            document.getElementById('meeting-form').classList.add('hidden');
+            document.getElementById('meeting-data-form').reset();
+        }
+
+        // Case form
+        document.getElementById('case-data-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (isLoading) return;
+            isLoading = true;
+
+            const caseData = {
+                id: generateId(),
+                type: 'case',
+                case_problem: document.getElementById('case-problem').value,
+                case_cause: document.getElementById('case-cause').value,
+                case_action: document.getElementById('case-action').value,
+                case_result: document.getElementById('case-result').value,
+                created_at: new Date().toISOString()
+            };
+
+            allData.push(caseData);
+            
+            // Save to localStorage
+            const cases = allData.filter(item => item.type === 'case');
+            if (saveToStorage(STORAGE_KEYS.CASES, cases)) {
+                showMessage('Pencatatan kasus berhasil ditambahkan!', 'success');
+                hideCaseForm();
+                updateUI();
+            }
+            
+            isLoading = false;
+        });
+
+        // Meeting form
+        document.getElementById('meeting-data-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (isLoading) return;
+            isLoading = true;
+
+            const meetingData = {
+                id: generateId(),
+                type: 'meeting',
+                meeting_date: document.getElementById('meeting-date').value,
+                meeting_participants: document.getElementById('meeting-participants').value,
+                meeting_discussion: document.getElementById('meeting-discussion').value,
+                created_at: new Date().toISOString()
+            };
+
+            allData.push(meetingData);
+            
+            // Save to localStorage
+            const meetings = allData.filter(item => item.type === 'meeting');
+            if (saveToStorage(STORAGE_KEYS.MEETINGS, meetings)) {
+                showMessage('Log pertemuan berhasil ditambahkan!', 'success');
+                hideMeetingForm();
+                updateUI();
+            }
+            
+            isLoading = false;
+        });
+
+        // Data management functions
+        function exportData() {
+            const exportData = {
+                timestamp: new Date().toISOString(),
+                version: '1.0',
+                data: allData
+            };
+            
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `jurnal_guru_wali_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            showMessage('Data berhasil di-export!', 'success');
+        }
+
+        function showImportModal() {
+            document.getElementById('import-modal').classList.remove('hidden');
+        }
+
+        function hideImportModal() {
+            document.getElementById('import-modal').classList.add('hidden');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    if (importedData.data && Array.isArray(importedData.data)) {
+                        allData = importedData.data;
+                        
+                        // Save all data to localStorage
+                        saveAllDataToStorage();
+                        updateUI();
+                        
+                        showMessage('Data berhasil di-import!', 'success');
+                    } else {
+                        showMessage('Format file tidak valid!', 'error');
+                    }
+                } catch (error) {
+                    showMessage('Gagal membaca file!', 'error');
+                }
+            };
+            reader.readAsText(file);
+            
+            // Reset file input
+            event.target.value = '';
+        }
+
+        function saveAllDataToStorage() {
+            // Save settings
+            const settings = allData.find(item => item.type === 'settings');
+            if (settings) saveToStorage(STORAGE_KEYS.SETTINGS, settings);
+            
+            // Save students
+            const students = allData.filter(item => item.type === 'student');
+            saveToStorage(STORAGE_KEYS.STUDENTS, students);
+            
+            // Save class average
+            const classAverage = allData.find(item => item.type === 'class_average');
+            if (classAverage) saveToStorage(STORAGE_KEYS.CLASS_AVERAGE, classAverage);
+            
+            // Save achievements
+            const achievements = allData.filter(item => item.type === 'achievement');
+            saveToStorage(STORAGE_KEYS.ACHIEVEMENTS, achievements);
+            
+            // Save problems
+            const problems = allData.filter(item => item.type === 'academic_problem');
+            saveToStorage(STORAGE_KEYS.PROBLEMS, problems);
+            
+            // Save discipline
+            const discipline = allData.filter(item => item.type === 'discipline');
+            saveToStorage(STORAGE_KEYS.DISCIPLINE, discipline);
+            
+            // Save social
+            const social = allData.filter(item => item.type === 'social');
+            saveToStorage(STORAGE_KEYS.SOCIAL, social);
+            
+            // Save cases
+            const cases = allData.filter(item => item.type === 'case');
+            saveToStorage(STORAGE_KEYS.CASES, cases);
+            
+            // Save meetings
+            const meetings = allData.filter(item => item.type === 'meeting');
+            saveToStorage(STORAGE_KEYS.MEETINGS, meetings);
+        }
+
+        function clearAllData() {
+            // Create confirmation UI
+            const confirmDiv = document.createElement('div');
+            confirmDiv.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            confirmDiv.innerHTML = `
+                <div class="bg-white p-6 rounded-lg shadow-lg max-w-md">
+                    <h3 class="text-lg font-semibold mb-4">Konfirmasi Hapus Semua Data</h3>
+                    <p class="mb-4">Apakah Anda yakin ingin menghapus SEMUA data? Tindakan ini tidak dapat dibatalkan!</p>
+                    <div class="flex gap-2 justify-end">
+                        <button onclick="this.closest('.fixed').remove()" class="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600">Batal</button>
+                        <button onclick="confirmClearAllData(); this.closest('.fixed').remove()" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">Hapus Semua</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmDiv);
+        }
+
+        function confirmClearAllData() {
+            // Clear localStorage
+            Object.values(STORAGE_KEYS).forEach(key => {
+                localStorage.removeItem(key);
+            });
+            
+            // Clear allData
+            allData = [];
+            
+            // Reset forms
+            document.getElementById('settings-form').reset();
+            
+            // Update UI
+            updateUI();
+            
+            showMessage('Semua data berhasil dihapus!', 'success');
+        }
+
+        // Report generation
+        function generateReport() {
+            const settings = allData.find(item => item.type === 'settings') || {};
+            const students = allData.filter(item => item.type === 'student');
+            const classAverage = allData.find(item => item.type === 'class_average');
+            const achievements = allData.filter(item => item.type === 'achievement');
+            const problems = allData.filter(item => item.type === 'academic_problem');
+            const discipline = allData.filter(item => item.type === 'discipline');
+            const social = allData.filter(item => item.type === 'social');
+            const cases = allData.filter(item => item.type === 'case');
+            const meetings = allData.filter(item => item.type === 'meeting');
+
+            const reportContent = document.getElementById('report-content');
+            reportContent.innerHTML = `
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl font-bold mb-2">JURNAL GURU WALI</h1>
+                    <h2 class="text-xl font-semibold mb-4">${settings.school_name || 'Nama Sekolah'}</h2>
+                    <div class="text-lg">
+                        <p><strong>Guru Wali:</strong> ${settings.teacher_name || 'Nama Guru Wali'}</p>
+                        <p><strong>Kelas:</strong> ${settings.class_name || 'Kelas'}</p>
+                        <p><strong>Tahun Ajaran:</strong> ${settings.academic_year || 'Tahun Ajaran'}</p>
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold mb-4 border-b-2 border-gray-300 pb-2">DAFTAR ISI</h3>
+                    <ol class="list-decimal list-inside space-y-1">
+                        <li>Data Siswa</li>
+                        <li>Monitoring Akademik</li>
+                        <li>Monitoring Non-Akademik</li>
+                        <li>Program & Tindak Lanjut</li>
+                        <li>Rekapitulasi Akhir</li>
+                    </ol>
+                </div>
+
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold mb-4 border-b-2 border-gray-300 pb-2">1. DATA SISWA</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse border border-gray-400 mb-4">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="border border-gray-400 px-3 py-2 text-left">No</th>
+                                    <th class="border border-gray-400 px-3 py-2 text-left">Nama Siswa</th>
+                                    <th class="border border-gray-400 px-3 py-2 text-left">Jenis Kelamin</th>
+                                    <th class="border border-gray-400 px-3 py-2 text-left">Orang Tua/Wali</th>
+                                    <th class="border border-gray-400 px-3 py-2 text-left">Kontak</th>
+                                    <th class="border border-gray-400 px-3 py-2 text-left">Catatan Khusus</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${students.map((student, index) => `
+                                    <tr>
+                                        <td class="border border-gray-400 px-3 py-2">${index + 1}</td>
+                                        <td class="border border-gray-400 px-3 py-2">${student.student_name}</td>
+                                        <td class="border border-gray-400 px-3 py-2">${student.gender}</td>
+                                        <td class="border border-gray-400 px-3 py-2">${student.parent_name}</td>
+                                        <td class="border border-gray-400 px-3 py-2">${student.parent_contact}</td>
+                                        <td class="border border-gray-400 px-3 py-2">${student.special_notes || '-'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="font-semibold">Total Siswa: ${students.length} orang</p>
+                </div>
+
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold mb-4 border-b-2 border-gray-300 pb-2">2. MONITORING AKADEMIK</h3>
+                    
+                    <div class="mb-6">
+                        <h4 class="text-lg font-semibold mb-2">Rata-rata Kelas</h4>
+                        <p class="bg-blue-50 p-3 rounded">${classAverage ? classAverage.class_average : 'Belum diinput'}</p>
+                    </div>
+
+                    <div class="mb-6">
+                        <h4 class="text-lg font-semibold mb-2">Siswa Berprestasi</h4>
+                        ${achievements.length > 0 ? `
+                            <div class="space-y-2">
+                                ${achievements.map((achievement, index) => `
+                                    <div class="bg-green-50 p-3 rounded">
+                                        <p><strong>${index + 1}. ${achievement.achievement_student}</strong></p>
+                                        <p>${achievement.achievement_detail}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : '<p class="text-gray-500">Belum ada data prestasi siswa.</p>'}
+                    </div>
+
+                    <div class="mb-6">
+                        <h4 class="text-lg font-semibold mb-2">Siswa Bermasalah Akademik</h4>
+                        ${problems.length > 0 ? `
+                            <div class="space-y-2">
+                                ${problems.map((problem, index) => `
+                                    <div class="bg-red-50 p-3 rounded">
+                                        <p><strong>${index + 1}. ${problem.problem_student}</strong></p>
+                                        <p><strong>Mata Pelajaran:</strong> ${problem.problem_subject}</p>
+                                        <p><strong>Rencana Tindak Lanjut:</strong> ${problem.follow_up_plan}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : '<p class="text-gray-500">Belum ada data masalah akademik.</p>'}
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold mb-4 border-b-2 border-gray-300 pb-2">3. MONITORING NON-AKADEMIK</h3>
+                    
+                    <div class="mb-6">
+                        <h4 class="text-lg font-semibold mb-2">Kedisiplinan</h4>
+                        ${discipline.length > 0 ? `
+                            <div class="space-y-2">
+                                ${discipline.map((disc, index) => `
+                                    <div class="bg-yellow-50 p-3 rounded">
+                                        <p><strong>${index + 1}. ${disc.discipline_student}</strong></p>
+                                        <p><strong>Masalah:</strong> ${disc.discipline_issue}</p>
+                                        <p><strong>Solusi:</strong> ${disc.discipline_solution}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : '<p class="text-gray-500">Belum ada catatan kedisiplinan.</p>'}
+                    </div>
+
+                    <div class="mb-6">
+                        <h4 class="text-lg font-semibold mb-2">Sosial-Emosional</h4>
+                        ${social.length > 0 ? `
+                            <div class="space-y-2">
+                                ${social.map((soc, index) => `
+                                    <div class="bg-purple-50 p-3 rounded">
+                                        <p><strong>${index + 1}. ${soc.social_student}</strong></p>
+                                        <p>${soc.social_notes}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : '<p class="text-gray-500">Belum ada catatan sosial-emosional.</p>'}
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold mb-4 border-b-2 border-gray-300 pb-2">4. PROGRAM & TINDAK LANJUT</h3>
+                    
+                    <div class="mb-6">
+                        <h4 class="text-lg font-semibold mb-2">Pencatatan Kasus</h4>
+                        ${cases.length > 0 ? `
+                            <div class="space-y-4">
+                                ${cases.map((caseItem, index) => `
+                                    <div class="bg-orange-50 p-4 rounded">
+                                        <h5 class="font-semibold mb-2">Kasus ${index + 1}</h5>
+                                        <p><strong>Masalah:</strong> ${caseItem.case_problem}</p>
+                                        <p><strong>Penyebab:</strong> ${caseItem.case_cause}</p>
+                                        <p><strong>Tindakan:</strong> ${caseItem.case_action}</p>
+                                        <p><strong>Hasil:</strong> ${caseItem.case_result}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : '<p class="text-gray-500">Belum ada pencatatan kasus.</p>'}
+                    </div>
+
+                    <div class="mb-6">
+                        <h4 class="text-lg font-semibold mb-2">Log Pertemuan Orang Tua/Wali</h4>
+                        ${meetings.length > 0 ? `
+                            <div class="space-y-2">
+                                ${meetings.map((meeting, index) => `
+                                    <div class="bg-teal-50 p-3 rounded">
+                                        <p><strong>${index + 1}. ${new Date(meeting.meeting_date).toLocaleDateString('id-ID')}</strong></p>
+                                        <p><strong>Peserta:</strong> ${meeting.meeting_participants}</p>
+                                        <p><strong>Pembahasan:</strong> ${meeting.meeting_discussion}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : '<p class="text-gray-500">Belum ada log pertemuan.</p>'}
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold mb-4 border-b-2 border-gray-300 pb-2">5. REKAPITULASI AKHIR</h3>
+                    <div class="bg-gray-50 p-4 rounded">
+                        <p><strong>Total Siswa:</strong> ${students.length} orang</p>
+                        <p><strong>Siswa Laki-laki:</strong> ${students.filter(s => s.gender === 'Laki-laki').length} orang</p>
+                        <p><strong>Siswa Perempuan:</strong> ${students.filter(s => s.gender === 'Perempuan').length} orang</p>
+                        <p><strong>Rata-rata Kelas:</strong> ${classAverage ? classAverage.class_average : 'Belum diinput'}</p>
+                        <p><strong>Jumlah Prestasi:</strong> ${achievements.length} prestasi</p>
+                        <p><strong>Jumlah Masalah Akademik:</strong> ${problems.length} kasus</p>
+                        <p><strong>Jumlah Catatan Kedisiplinan:</strong> ${discipline.length} catatan</p>
+                        <p><strong>Jumlah Pertemuan Orang Tua:</strong> ${meetings.length} pertemuan</p>
+                    </div>
+                </div>
+
+                <div class="print-only mt-12">
+                    <div class="text-center">
+                        <p class="mb-8">Mengetahui,</p>
+                        <div class="flex justify-between">
+                            <div class="text-center">
+                                <p class="mb-16">Kepala Sekolah</p>
+                                <p class="border-b border-black inline-block px-8">(_________________)</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="mb-16">Guru Wali Kelas</p>
+                                <p class="border-b border-black inline-block px-8">(${settings.teacher_name || '_________________'})</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            showMessage('Laporan berhasil dibuat!', 'success');
+        }
+
+        // Update UI based on data
+        function updateUI() {
+            renderStudentsTable(allData.filter(item => item.type === 'student'));
+            renderAchievements();
+            renderProblems();
+            renderDiscipline();
+            renderSocial();
+            renderCases();
+            renderMeetings();
+            updateCurrentAverage();
+            updateStudentCount();
+            loadSettings();
+        }
+
+        function renderStudentsTable(students) {
+            const tbody = document.getElementById('students-table');
+            
+            if (students.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="border border-gray-300 px-4 py-8 text-center text-gray-500">Belum ada data siswa. Klik "Tambah Siswa" untuk menambahkan data.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = students.map((student, index) => `
+                <tr>
+                    <td class="border border-gray-300 px-4 py-2">${index + 1}</td>
+                    <td class="border border-gray-300 px-4 py-2">${student.student_name}</td>
+                    <td class="border border-gray-300 px-4 py-2">${student.gender}</td>
+                    <td class="border border-gray-300 px-4 py-2">${student.parent_name}</td>
+                    <td class="border border-gray-300 px-4 py-2">${student.parent_contact}</td>
+                    <td class="border border-gray-300 px-4 py-2 no-print">
+                        <button onclick="editStudent('${student.id}')" class="bg-blue-500 text-white px-2 py-1 rounded text-sm hover:bg-blue-600 mr-1">Edit</button>
+                        <button onclick="deleteStudent('${student.id}')" class="bg-red-500 text-white px-2 py-1 rounded text-sm hover:bg-red-600">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderAchievements() {
+            const achievements = allData.filter(item => item.type === 'achievement');
+            const container = document.getElementById('achievements-list');
+            
+            if (achievements.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">Belum ada data prestasi siswa.</p>';
+                return;
+            }
+
+            container.innerHTML = achievements.map(achievement => `
+                <div class="bg-green-50 p-3 rounded border-l-4 border-green-500">
+                    <p class="font-semibold">${achievement.achievement_student}</p>
+                    <p class="text-sm text-gray-600">${achievement.achievement_detail}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderProblems() {
+            const problems = allData.filter(item => item.type === 'academic_problem');
+            const container = document.getElementById('problems-list');
+            
+            if (problems.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">Belum ada data masalah akademik.</p>';
+                return;
+            }
+
+            container.innerHTML = problems.map(problem => `
+                <div class="bg-red-50 p-3 rounded border-l-4 border-red-500">
+                    <p class="font-semibold">${problem.problem_student}</p>
+                    <p class="text-sm text-gray-600"><strong>Mata Pelajaran:</strong> ${problem.problem_subject}</p>
+                    <p class="text-sm text-gray-600"><strong>Rencana:</strong> ${problem.follow_up_plan}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderDiscipline() {
+            const discipline = allData.filter(item => item.type === 'discipline');
+            const container = document.getElementById('discipline-list');
+            
+            if (discipline.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">Belum ada catatan kedisiplinan.</p>';
+                return;
+            }
+
+            container.innerHTML = discipline.map(disc => `
+                <div class="bg-yellow-50 p-3 rounded border-l-4 border-yellow-500">
+                    <p class="font-semibold">${disc.discipline_student}</p>
+                    <p class="text-sm text-gray-600"><strong>Masalah:</strong> ${disc.discipline_issue}</p>
+                    <p class="text-sm text-gray-600"><strong>Solusi:</strong> ${disc.discipline_solution}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderSocial() {
+            const social = allData.filter(item => item.type === 'social');
+            const container = document.getElementById('social-list');
+            
+            if (social.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">Belum ada catatan sosial-emosional.</p>';
+                return;
+            }
+
+            container.innerHTML = social.map(soc => `
+                <div class="bg-purple-50 p-3 rounded border-l-4 border-purple-500">
+                    <p class="font-semibold">${soc.social_student}</p>
+                    <p class="text-sm text-gray-600">${soc.social_notes}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderCases() {
+            const cases = allData.filter(item => item.type === 'case');
+            const container = document.getElementById('cases-list');
+            
+            if (cases.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">Belum ada pencatatan kasus.</p>';
+                return;
+            }
+
+            container.innerHTML = cases.map((caseItem, index) => `
+                <div class="bg-orange-50 p-4 rounded border-l-4 border-orange-500">
+                    <h4 class="font-semibold mb-2">Kasus ${index + 1}</h4>
+                    <div class="grid md:grid-cols-2 gap-2 text-sm">
+                        <p><strong>Masalah:</strong> ${caseItem.case_problem}</p>
+                        <p><strong>Penyebab:</strong> ${caseItem.case_cause}</p>
+                        <p><strong>Tindakan:</strong> ${caseItem.case_action}</p>
+                        <p><strong>Hasil:</strong> ${caseItem.case_result}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderMeetings() {
+            const meetings = allData.filter(item => item.type === 'meeting');
+            const container = document.getElementById('meetings-list');
+            
+            if (meetings.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">Belum ada log pertemuan.</p>';
+                return;
+            }
+
+            container.innerHTML = meetings.map(meeting => `
+                <div class="bg-teal-50 p-3 rounded border-l-4 border-teal-500">
+                    <p class="font-semibold">${new Date(meeting.meeting_date).toLocaleDateString('id-ID')}</p>
+                    <p class="text-sm text-gray-600"><strong>Peserta:</strong> ${meeting.meeting_participants}</p>
+                    <p class="text-sm text-gray-600"><strong>Pembahasan:</strong> ${meeting.meeting_discussion}</p>
+                </div>
+            `).join('');
+        }
+
+        function updateCurrentAverage() {
+            const classAverage = allData.find(item => item.type === 'class_average');
+            const container = document.getElementById('current-average');
+            
+            if (classAverage) {
+                container.textContent = `Rata-rata saat ini: ${classAverage.class_average}`;
+            } else {
+                container.textContent = 'Belum ada data rata-rata kelas.';
+            }
+        }
+
+        function updateStudentCount() {
+            const students = allData.filter(item => item.type === 'student');
+            document.getElementById('student-count').textContent = students.length;
+        }
+
+        function loadSettings() {
+            const settings = allData.find(item => item.type === 'settings');
+            if (settings) {
+                document.getElementById('school-name').value = settings.school_name || '';
+                document.getElementById('teacher-name').value = settings.teacher_name || '';
+                document.getElementById('academic-year').value = settings.academic_year || '';
+                document.getElementById('class-name').value = settings.class_name || '';
+            }
+        }
+
+        // Show message function
+        function showMessage(message, type = 'info') {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 ${
+                type === 'success' ? 'bg-green-500 text-white' :
+                type === 'error' ? 'bg-red-500 text-white' :
+                'bg-blue-500 text-white'
+            }`;
+            messageDiv.textContent = message;
+            
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        // Initialize app when page loads
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'999854d1b067df9f',t:'MTc2MjMwMzU1Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
